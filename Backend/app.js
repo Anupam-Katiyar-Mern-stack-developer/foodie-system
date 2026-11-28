@@ -6,7 +6,6 @@ import morgan from "morgan";
 import settingRoutes from "./routes/setting.routes.js";
 import paymentRoutes from "./routes/payment.routes.js";
 import { paymentWebhook } from "./controllers/order/payment.controller.js";
-import { IMAGE_ROOT } from "./utils/storage/imageStorage.js";
 
 import authRoutes from "./routes/auth.routes.js";
 import userRoutes from "./routes/user.routes.js";
@@ -24,6 +23,14 @@ import foodRoutes from "./routes/food.routes.js";
 // app.js me import add karo
 
 import passwordResetRoutes from "./routes/passwordReset.routes.js";
+
+import path from "path";
+import { fileURLToPath } from "url";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+const IMAGE_ROOT = path.join(__dirname, "images");
 const app = express();
 
 app.use("/images", cors(), express.static(IMAGE_ROOT));
@@ -31,7 +38,7 @@ app.use("/images", cors(), express.static(IMAGE_ROOT));
 app.post(
   "/api/payments/webhook",
   express.raw({ type: "application/json", limit: "1mb" }),
-  paymentWebhook
+  paymentWebhook,
 );
 app.use(express.json());
 

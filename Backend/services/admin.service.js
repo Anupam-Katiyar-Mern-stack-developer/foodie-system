@@ -45,7 +45,7 @@ export const updateAdminProfileService = async ({
     !admin ||
     typeof currentPassword !== "string" ||
     !currentPassword ||
-    !(await bcrypt.compare(currentPassword, admin.password))
+    ! (await bcrypt.compare(currentPassword, admin.password))
   ) {
     throw Object.assign(new Error("Current password is incorrect"), {
       statusCode: 400,
@@ -242,7 +242,7 @@ export const loginAdminService = async ({ email, password }) => {
   );
 
   if (result.rows.length === 0) {
-    const error = new Error("Invalid email or password");
+    const error = new Error("Invalid email ");
 
     error.statusCode = 401;
     throw error;
@@ -260,7 +260,7 @@ export const loginAdminService = async ({ email, password }) => {
   const isPasswordCorrect = await bcrypt.compare(password, admin.password);
 
   if (!isPasswordCorrect) {
-    const error = new Error("Invalid email or password");
+    const error = new Error("Invalid password");
 
     error.statusCode = 401;
     throw error;

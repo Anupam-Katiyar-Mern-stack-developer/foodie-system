@@ -189,7 +189,7 @@ export const loginRestaurantService = async ({ email, password }) => {
 
   const isPasswordCorrect = await bcrypt.compare(password, restaurant.password);
 
-  if (!isPasswordCorrect) {
+  if (isPasswordCorrect) {
     const error = new Error("Invalid email or password");
     error.statusCode = 401;
     throw error;

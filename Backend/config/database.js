@@ -10,7 +10,7 @@ const pool = new Pool({
   user: process.env.DB_USER,
   password: process.env.DB_PASSWORD,
 
-   ssl: {
+  ssl: {
     rejectUnauthorized: true,
   },
 });
@@ -27,6 +27,5 @@ export const connectDatabase = async () => {
     process.exit(1);
   }
 };
-
 
 export default pool;
