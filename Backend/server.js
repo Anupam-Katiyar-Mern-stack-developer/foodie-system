@@ -1,7 +1,7 @@
 import "dotenv/config";
 import http from "http";
 import app from "./app.js";
-
+import supabase from "./config/supabase.js";
 import { connectDatabase } from "./config/database.js";
 import { initializeSocket } from "./socket/socket.js";
 import { expireDeliveryOffersService } from "./services/delivery.service.js";
@@ -37,7 +37,7 @@ const checkExpiredOffers = async () => {
   try {
     const expiredOffers = await expireDeliveryOffersService();
     await processOrderEmails().catch((error) =>
-      console.error("Order email worker:", error.message)
+      console.error("Order email worker:", error.message),
     );
 
     for (const offer of expiredOffers) {
@@ -47,7 +47,7 @@ const checkExpiredOffers = async () => {
         console.error(
           "Delivery offer expiry socket error:",
           offer.assignmentId,
-          error.message
+          error.message,
         );
       }
     }
@@ -68,10 +68,12 @@ httpServer.on("close", () => {
 });
 
 const startServer = async () => {
+  console.log("Supabase client initialized:", !!supabase);
+  
   try {
     await connectDatabase();
     console.log(
-      `Razorpay: ${paymentConfigured() ? "configured" : "missing keys"} (${process.env.RAZORPAY_KEY_ID?.startsWith("rzp_live_") ? "live" : "test"} mode)`
+      `Razorpay: ${paymentConfigured() ? "configured" : "missing keys"} (${process.env.RAZORPAY_KEY_ID?.startsWith("rzp_live_") ? "live" : "test"} mode)`,
     );
 
     httpServer.listen(PORT, () => {

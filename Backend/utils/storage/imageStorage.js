@@ -1,10 +1,14 @@
-import fs from "fs/promises";
-import path from "path";
 import crypto from "crypto";
+import path from "path";
+import fs from "fs/promises";
 import { fileURLToPath } from "url";
 
-export const IMAGE_ROOT = path.resolve(
-  fileURLToPath(new URL("../../images/", import.meta.url))
+import supabase from "../../config/supabase.js";
+
+const BUCKET_NAME = process.env.SUPABASE_BUCKET || "project-images";
+
+const IMAGE_ROOT = path.resolve(
+  fileURLToPath(new URL("../../images/", import.meta.url)),
 );
 
 const extensionByMimeType = {
@@ -12,9 +16,10 @@ const extensionByMimeType = {
   "image/png": ".png",
   "image/webp": ".webp",
 };
-// save image function
+
+// Upload image to Supabase
 export const saveImage = async ({ file, folder }) => {
-  if (!file) {
+  if (!file || !file.buffer) {
     throw new Error("Image file is required");
   }
 
@@ -24,49 +29,84 @@ export const saveImage = async ({ file, folder }) => {
     throw new Error("Unsupported image type");
   }
 
-  const folderPath = path.join(IMAGE_ROOT, folder);
-
-  // Folder automatically create
-  await fs.mkdir(folderPath, {
-    recursive: true,
-  });
+  if (!folder || !/^[a-zA-Z0-9_-]+$/.test(folder)) {
+    throw new Error("Invalid image folder");
+  }
 
   const fileName = `${Date.now()}-${crypto.randomUUID()}${extension}`;
 
-  const absolutePath = path.join(folderPath, fileName);
+  const filePath = `${folder}/${fileName}`;
 
-  await fs.writeFile(absolutePath, file.buffer);
+  const { error } = await supabase.storage
+    .from(BUCKET_NAME)
+    .upload(filePath, file.buffer, {
+      contentType: file.mimetype,
+      cacheControl: "3600",
+      upsert: false,
+    });
 
-  const publicPath = `/images/${folder}/${fileName}`;
-
-  return publicPath;
-};
-
-// delete image function
-export const deleteImage = async (imagePath) => {
-  if (!imagePath) {
-    return;
+  if (error) {
+    throw new Error(`Image upload failed: ${error.message}`);
   }
 
-  try {
-    const cleanPath = imagePath.startsWith("/")
-      ? imagePath.substring(1)
-      : imagePath;
+  const { data } = supabase.storage.from(BUCKET_NAME).getPublicUrl(filePath);
 
-    const absolutePath = path.resolve(IMAGE_ROOT, "..", cleanPath);
+  return data.publicUrl;
+};
 
-    // Security:
-    // images folder ke bahar kuch delete na ho
-    if (!absolutePath.startsWith(`${IMAGE_ROOT}${path.sep}`)) {
+// Delete image from Supabase or legacy local storage
+export const deleteImage = async (imagePath) => {
+  if (!imagePath) return;
+
+  // New Supabase image URL
+  if (imagePath.startsWith(process.env.SUPABASE_URL)) {
+    const url = new URL(imagePath);
+
+    const marker = `/storage/v1/object/public/${BUCKET_NAME}/`;
+
+    const index = url.pathname.indexOf(marker);
+
+    if (index === -1) {
+      throw new Error("Invalid Supabase image URL");
+    }
+
+    const filePath = decodeURIComponent(
+      url.pathname.slice(index + marker.length),
+    );
+
+    if (!filePath || filePath.includes("..")) {
       throw new Error("Invalid image path");
     }
 
-    await fs.unlink(absolutePath);
-  } catch (error) {
-    if (error.code === "ENOENT") {
-      return;
+    const { error } = await supabase.storage
+      .from(BUCKET_NAME)
+      .remove([filePath]);
+
+    if (error) {
+      throw new Error(`Image deletion failed: ${error.message}`);
     }
 
-    throw error;
+    return;
+  }
+
+  // Old local image paths (backward compatibility)
+  if (!imagePath.startsWith("/images/")) {
+    return;
+  }
+
+  const cleanPath = imagePath.substring(1);
+
+  const absolutePath = path.resolve(IMAGE_ROOT, "..", cleanPath);
+
+  if (!absolutePath.startsWith(`${IMAGE_ROOT}${path.sep}`)) {
+    throw new Error("Invalid local image path");
+  }
+
+  try {
+    await fs.unlink(absolutePath);
+  } catch (error) {
+    if (error.code !== "ENOENT") {
+      throw error;
+    }
   }
 };
