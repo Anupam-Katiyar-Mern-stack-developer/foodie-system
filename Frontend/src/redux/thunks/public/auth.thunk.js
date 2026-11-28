@@ -85,6 +85,7 @@ export const loginUser = createAsyncThunk(
 
 export const bootstrapUserAuth = createAsyncThunk(
   "publicAuth/bootstrapUserAuth",
+
   async (_, { rejectWithValue }) => {
     const token = localStorage.getItem(STORAGE_KEYS.USER_TOKEN);
 
@@ -100,7 +101,6 @@ export const bootstrapUserAuth = createAsyncThunk(
       const response = await getUserProfileService();
 
       const data = response?.data || response;
-
       const user = data?.user || data;
 
       return {
@@ -115,6 +115,15 @@ export const bootstrapUserAuth = createAsyncThunk(
 
       return rejectWithValue(message);
     }
+  },
+
+  // Prevent duplicate requests
+  {
+    condition: (_, { getState }) => {
+      const { publicProfile } = getState();
+
+      return !publicProfile.fetchLoading && !publicProfile.profile;
+    },
   },
 );
 

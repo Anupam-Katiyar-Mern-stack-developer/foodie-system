@@ -1,37 +1,37 @@
+
 import { createSlice } from "@reduxjs/toolkit";
+import { bootstrapUserAuth } from "../../thunks/public/auth.thunk";
 
 const initialState = {
-  profile: {
-    name: "Anupam Katiyar",
-
-    email: "anupam@example.com",
-
-    phone: "9876543210",
-  },
-
+  profile: null,
   fetchLoading: false,
-
   updateLoading: false,
-
   error: null,
 };
 
 const profileSlice = createSlice({
   name: "publicProfile",
-
   initialState,
+  reducers: {},
 
-  reducers: {
-    updateProfileLocal: (state, action) => {
-      state.profile = {
-        ...state.profile,
+  extraReducers: (builder) => {
+    builder
+      .addCase(bootstrapUserAuth.pending, (state) => {
+        state.fetchLoading = true;
+        state.error = null;
+      })
 
-        ...action.payload,
-      };
-    },
+      .addCase(bootstrapUserAuth.fulfilled, (state, action) => {
+        state.fetchLoading = false;
+        state.profile = action.payload?.user;
+        state.error = null;
+      })
+
+      .addCase(bootstrapUserAuth.rejected, (state, action) => {
+        state.fetchLoading = false;
+        state.error = action.payload || action.error.message;
+      });
   },
 });
-
-export const { updateProfileLocal } = profileSlice.actions;
 
 export default profileSlice.reducer;

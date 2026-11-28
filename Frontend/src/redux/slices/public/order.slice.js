@@ -43,18 +43,6 @@ const orderSlice = createSlice({
       .addCase(getMyOrders.fulfilled, (state, action) => {
         state.fetchLoading = false;
 
-        /*
-              Backend response possible:
-
-              data: {
-                orders: [...]
-              }
-
-              OR
-
-              data: [...]
-            */
-
         state.orders = action.payload?.orders ?? action.payload ?? [];
       })
 

@@ -1,4 +1,5 @@
 import {
+    useEffect,
     useState,
 } from "react";
 
@@ -27,9 +28,7 @@ import Modal from "../../../components/common/Modal/Modal";
 import CommonForm from "../../../components/common/CommonForm/CommonForm";
 import Avatar from "../../../components/common/Avatar/Avatar";
 
-import {
-    updateProfileLocal,
-} from "../../../redux/slices/public/profile.slice";
+import { bootstrapUserAuth } from "../../../redux/thunks/public/auth.thunk";
 
 import {
     profileSchema,
@@ -58,11 +57,12 @@ const Profile = () => {
         updateLoading,
         error,
     } = useSelector(
-        (state) =>
-            state.publicProfile
+        (state) => state.publicProfile
     );
 
-
+    useEffect(() => {
+        dispatch(bootstrapUserAuth());
+    }, []);
     // =========================
     // UI
     // =========================
@@ -182,8 +182,6 @@ const Profile = () => {
     if (!profile) {
         return null;
     }
-
-
     return (
         <div
             className="
