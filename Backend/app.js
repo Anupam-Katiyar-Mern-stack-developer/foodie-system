@@ -18,12 +18,10 @@ import publicRestaurantRoutes from "./routes/publicRestaurant.routes.js";
 import cartRoutes from "./routes/cart.routes.js";
 import orderRoutes from "./routes/order.routes.js";
 import deliveryRoutes from "./routes/delivery.routes.js";
-
 import foodRoutes from "./routes/food.routes.js";
 // app.js me import add karo
 
 import passwordResetRoutes from "./routes/passwordReset.routes.js";
-
 import path from "path";
 import { fileURLToPath } from "url";
 
@@ -32,6 +30,8 @@ const __dirname = path.dirname(__filename);
 
 const IMAGE_ROOT = path.join(__dirname, "images");
 const app = express();
+
+import { startGraphQLServer } from "./graphql/index.js";
 
 app.use("/images", cors(), express.static(IMAGE_ROOT));
 
@@ -45,6 +45,8 @@ app.use(express.json());
 app.use(cors());
 app.use(helmet());
 app.use(morgan("dev"));
+
+await startGraphQLServer(app);
 
 app.get("/health", (req, res) => {
   res.json({
