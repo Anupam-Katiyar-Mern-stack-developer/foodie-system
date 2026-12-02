@@ -45,3 +45,68 @@ export const getFoodBySlugService = async (foodSlug) => {
 
   return response?.data?.data ?? response?.data;
 };
+
+// =========================
+// GRAPHQL FOOD SEARCH
+// SEARCH PAGE
+// =========================
+
+export const searchFoodsGraphQLService =async({
+  search,
+  limit=10,
+  offset =0,
+  isVeg=null,
+  minPrice=null,
+  maxPrice=null,
+})=>{
+  const query = `
+  query SearchFoods(
+    $search: String!
+    $limit: Int
+    $offset: Int
+    $isVeg: Boolean
+    $minPrice: Float
+    $maxPrice: Float
+  ) {
+    searchFoods(
+      search: $search
+      limit: $limit
+      offset: $offset
+      isVeg: $isVeg
+      minPrice: $minPrice
+      maxPrice: $maxPrice
+    ) {
+      id
+      name
+      slug
+      price
+      discountPrice
+      image
+      isVeg
+    }
+  }
+`;
+  
+console.log("GRAPHQL SEARCH:", {
+  search,
+  limit,
+  offset,
+});
+  const response =await apiClient.post("/graphql",{
+    query,
+    variables: {
+      search,
+      limit,
+      offset,
+      isVeg,
+      minPrice,
+      maxPrice,
+    }
+  });
+
+  if(response.data?.errors?.length){
+    throw new Error(response.data.errors[0].message);
+  }
+
+  return response.data?.data?.searchFoods ?? [];
+}

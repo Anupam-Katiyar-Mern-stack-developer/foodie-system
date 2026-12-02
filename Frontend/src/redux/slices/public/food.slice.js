@@ -3,10 +3,14 @@ import {
   getFoods,
   getRestaurantFoods,
   getFoodBySlug,
+  searchFoods,
 } from "../../thunks/public/food.thunk";
 
 const initialState = {
   foods: [],
+  searchResults: [],
+  searchLoading: false,
+  searchError: null,
 
   fetchLoading: false,
   error: null,
@@ -93,6 +97,21 @@ const foodSlice = createSlice({
         state.detailError = action.payload;
 
         state.selectedFood = null;
+      });
+
+    builder
+      .addCase(searchFoods.pending, (state) => {
+        state.searchLoading = true;
+        state.searchError = null;
+      })
+      .addCase(searchFoods.fulfilled, (state, action) => {
+        state.searchLoading = false;
+        state.searchResults = action.payload ?? [];
+      })
+      .addCase(searchFoods.rejected, (state, action) => {
+        state.searchLoading = false;
+        state.searchError = action.payload;
+        state.searchResults = [];
       });
   },
 });

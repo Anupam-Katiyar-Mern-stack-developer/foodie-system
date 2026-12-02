@@ -4,8 +4,8 @@ import {
   getFoodsService,
   getRestaurantFoodsService,
   getFoodBySlugService,
+  searchFoodsGraphQLService,
 } from "../../../services/public/food.service";
-
 
 import { getErrorMessage } from "../../../utils/getErrorMessage";
 
@@ -59,6 +59,17 @@ export const getFoodBySlug = createAsyncThunk(
   async (foodSlug, { rejectWithValue }) => {
     try {
       return await getFoodBySlugService(foodSlug);
+    } catch (error) {
+      return rejectWithValue(getErrorMessage(error));
+    }
+  },
+);
+
+export const searchFoods = createAsyncThunk(
+  "publicFood/searchFoods",
+  async (payload, { rejectWithValue }) => {
+    try {
+      return await searchFoodsGraphQLService(payload);
     } catch (error) {
       return rejectWithValue(getErrorMessage(error));
     }

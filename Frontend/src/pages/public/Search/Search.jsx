@@ -30,6 +30,7 @@ import {
     addCartItem,
 } from "../../../redux/thunks/public/cart.thunk";
 
+import { searchFoods } from "../../../redux/thunks/public/food.thunk";
 const Search = () => {
 
     const dispatch =
@@ -38,6 +39,8 @@ const Search = () => {
     // URL QUERY
     // =========================
 
+    const { searchResults, searchLoading, searchError } = useSelector((state) => state.publicFood)
+
     const [
         searchParams,
     ] = useSearchParams();
@@ -45,6 +48,18 @@ const Search = () => {
 
     const query =
         searchParams.get("q")?.trim() || "";
+
+    useEffect(() => {
+        if (query?.trim()) {
+            dispatch(
+                searchFoods({
+                    search: query.trim(),
+                    limit: 20,
+                    offset: 0,
+                })
+            );
+        }
+    }, [dispatch, query]);
 
 
     // =========================
@@ -62,7 +77,6 @@ const Search = () => {
             state.publicRestaurant
     );
 
-
     const {
         foods,
         fetchLoading:
@@ -74,27 +88,21 @@ const Search = () => {
             state.publicFood
     );
 
-
     // =========================
     // UI STATE
     // =========================
-
     const [
         activeTab,
         setActiveTab,
     ] = useState("all");
-
-
     /*
       Navbar se new query search
       hone par result tab wapas
       All par aa jaye.
     */
-
     useEffect(() => {
         setActiveTab("all");
     }, [query]);
-
 
     // =========================
     // SEARCH RESTAURANTS
@@ -146,42 +154,7 @@ const Search = () => {
     // SEARCH FOODS
     // =========================
 
-    const matchedFoods =
-        useMemo(() => {
-            if (!query) {
-                return [];
-            }
-
-
-            const search =
-                query.toLowerCase();
-
-
-            return foods.filter(
-                (food) => {
-                    return (
-                        food.name
-                            ?.toLowerCase()
-                            .includes(search) ||
-
-                        food.description
-                            ?.toLowerCase()
-                            .includes(search) ||
-
-                        food.categoryName
-                            ?.toLowerCase()
-                            .includes(search) ||
-
-                        food.categorySlug
-                            ?.toLowerCase()
-                            .includes(search)
-                    );
-                }
-            );
-        }, [
-            foods,
-            query,
-        ]);
+   const matchedFoods = searchResults;
 
 
     // =========================

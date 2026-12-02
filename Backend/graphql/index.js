@@ -11,6 +11,6 @@ export const startGraphQLServer =async(app)=>{
     });
     await server.start();
 
-    app.use("/graphql",expressMiddleware(server));
+    app.use("/api/graphql",expressMiddleware(server));
     console.log("graphQL server initialized")
 }
