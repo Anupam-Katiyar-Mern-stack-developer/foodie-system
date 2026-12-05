@@ -1,87 +1,259 @@
-# 🍔 Foodie — Full Stack Food Delivery Platform
+# 🍔 Foodie — Full-Stack Food Delivery Platform
 
-### A Complete Food Ordering & Delivery Management System
+A full-stack food delivery application inspired by **Swiggy and Zomato**, designed to connect customers, restaurants, delivery partners, and administrators through a seamless food ordering experience.
 
-**Foodie** is a full-stack food delivery platform inspired by Swiggy and Zomato, built with **React, Node.js, Express.js, and PostgreSQL**.
-
-It features a multi-role ecosystem connecting **Customers, Restaurants, Delivery Partners, and Admins**, with secure authentication, order management, real-time updates, and a modular backend architecture.
+Foodie is built using modern web technologies with a focus on scalable backend architecture, real-time communication, secure authentication, and efficient data management.
 
 ---
 
-## 🚀 Tech Stack
+## 📌 Project Overview
 
-**Frontend:** React.js • Redux Toolkit • Tailwind CSS • Axios
+Foodie provides a complete food ordering workflow, from discovering restaurants and searching food items to placing orders, managing deliveries, and tracking order status.
 
-**Backend:** Node.js • Express.js • REST APIs • JWT • Socket.IO
+The project combines **REST APIs and GraphQL** to handle application data, while Socket.IO enables real-time communication between different user roles.
 
-**Database:** PostgreSQL • Raw SQL • Database Migrations
+## ✨ Features
 
-**Tools:** Git • GitHub • Postman • Multer • Nodemailer
+### 👤 User
+- User registration and login
+- Secure JWT-based authentication
+- Profile management
+- Restaurant and food browsing
+- Food search and filtering
+- Cart management
+- Order placement and order history
+- Real-time order status updates
+
+### 🏪 Restaurant
+- Restaurant registration and authentication
+- Restaurant profile management
+- Food and category management
+- Food image uploads
+- Restaurant availability status
+- Order management
+- Order status updates
+
+### 🚚 Delivery Partner
+- Delivery partner management
+- Availability status
+- Order assignment
+- Pickup and delivery workflow
+- Real-time delivery updates
+
+### 🛡️ Admin
+- Admin authentication and authorization
+- Restaurant approval and management
+- User and restaurant management
+- Food category management
+- Application-level control
+
+### ⚡ Additional Integrations
+- GraphQL-based food search
+- Socket.IO real-time communication
+- Supabase Storage for image uploads
+- Redis integration
+- Razorpay payment integration
+- Email notifications using Nodemailer
+- Search pagination and filtering
 
 ---
 
-## ✨ Key Features
+## 🛠️ Tech Stack
 
-- 🔐 **Authentication & RBAC** — Secure JWT authentication with role-based authorization
-- 👤 **Customer Management** — Profiles, addresses, cart, checkout, and order history
-- 🍽️ **Restaurant Management** — Restaurant profiles, food management, and order processing
-- 🛵 **Delivery Management** — Agent availability, order assignment, and delivery tracking
-- 📦 **Order Management** — Complete order lifecycle from placement to delivery
-- ⚡ **Real-Time Updates** — Live order status and delivery updates using Socket.IO
-- 🛡️ **Admin Dashboard** — Centralized management of users, restaurants, categories, and orders
-- 🐘 **PostgreSQL** — Relational database design with raw SQL, constraints, and migrations
-- 📱 **Responsive UI** — Modern, responsive frontend built with React and Tailwind CSS
+### Frontend
+- React.js
+- Vite
+- Redux Toolkit
+- React Router
+- Axios
+- Tailwind CSS
+
+### Backend
+- Node.js
+- Express.js
+- REST API
+- GraphQL
+- Apollo Server
+- JWT Authentication
+- Socket.IO
+
+### Database
+- PostgreSQL
+- Prisma ORM
+- Prisma Client
+- PostgreSQL `pg` driver
+
+### Services & Tools
+- Supabase Storage
+- Redis
+- Razorpay
+- Nodemailer
+- Git & GitHub
 
 ---
 
-## 🏗️ Backend Architecture
-
-The backend follows a modular, service-oriented architecture with clear separation of concerns.
+## 🏗️ Project Architecture
 
 ```text
-Client (React + Redux)
-         ↓
-Express REST APIs
-         ↓
-Routes & Middleware
-         ↓
-Controllers
-         ↓
-Business Logic (Services)
-         ↓
-PostgreSQL Database
+foodie-system/
+│
+├── Backend/
+│   ├── config/
+│   ├── controllers/
+│   ├── graphql/
+│   ├── middleware/
+│   ├── routes/
+│   ├── services/
+│   ├── utils/
+│   └── server.js
+│
+├── Frontend/
+│   └── src/
+│       ├── components/
+│       ├── pages/
+│       ├── redux/
+│       ├── services/
+│       └── ...
+│
+└── Readme.md
 ```
 
-**Architecture Highlights:**
-- Modular controllers and service layers
-- JWT authentication and role-based access control
-- RESTful API design
-- Relational database architecture
-- Version-controlled database migrations
-- Real-time communication with Socket.IO
+The backend follows a modular structure, separating routes, controllers, services, middleware, and configuration for better maintainability.
 
 ---
 
 ## 🔄 Application Workflow
 
 ```text
-Customer → Browse Restaurants → Add to Cart
-         → Checkout → Place Order
-         → Restaurant Accepts → Food Preparation
-         → Delivery Agent Assigned → Live Tracking
-         → Order Delivered
+Customer
+   │
+   ▼
+Browse Restaurants & Foods
+   │
+   ▼
+Search / Filter Foods
+   │
+   ▼
+Add Items to Cart
+   │
+   ▼
+Place Order
+   │
+   ▼
+Restaurant Receives Order
+   │
+   ▼
+Delivery Partner Assignment
+   │
+   ▼
+Pickup & Delivery
+   │
+   ▼
+Order Completed
+```
+
+Real-time order updates are handled through Socket.IO.
+
+---
+
+## 🚀 Getting Started
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/Anupam-Katiyar-Mern-stack-developer/foodie-system.git
+```
+
+```bash
+cd foodie-system
+```
+
+### 2. Setup Backend
+
+```bash
+cd Backend
+npm install
+npm run dev
+```
+
+Configure the required backend environment variables in the `.env` file.
+
+### 3. Setup Frontend
+
+Open a new terminal:
+
+```bash
+cd Frontend
+npm install
+npm run dev
+```
+
+Configure the frontend environment variables:
+
+```env
+VITE_API_BASE_URL=http://localhost:5000/api
+VITE_SERVER_URL=http://localhost:5000
+VITE_SOCKET_URL=http://localhost:5000
 ```
 
 ---
 
-## 👥 User Roles
+## 🌐 API Architecture
 
-| Role | Responsibilities |
+Foodie uses a combination of REST and GraphQL APIs.
+
+| API | Purpose |
 |---|---|
-| 👤 Customer | Browse food, manage cart, place and track orders |
-| 🍽️ Restaurant | Manage menu, availability, and incoming orders |
-| 🛵 Delivery Partner | Manage availability, assigned orders, and deliveries |
-| 🛡️ Admin | Manage and monitor the entire platform |
+| REST API | Authentication, cart, orders, restaurant and admin workflows |
+| GraphQL | Food queries, search and data filtering |
+| Socket.IO | Real-time order and communication updates |
+
+**GraphQL Endpoint:**
+
+```text
+/graphql
+```
+
+---
+
+## 🔐 Environment Configuration
+
+The application uses environment variables to manage sensitive configuration and external service credentials.
+
+Common integrations may require configuration for:
+
+- PostgreSQL database
+- JWT authentication
+- Supabase Storage
+- Redis
+- Razorpay
+- Email service
+- Frontend API and Socket.IO URLs
+
+Never commit your actual `.env` files or secret keys to GitHub.
+
+---
+
+## 🎯 Project Goals
+
+- Build a complete full-stack food delivery application
+- Practice scalable backend architecture
+- Implement REST APIs alongside GraphQL
+- Work with PostgreSQL and Prisma
+- Implement real-time communication
+- Integrate external services
+- Improve production deployment and application performance
+
+---
+
+## 🔮 Future Improvements
+
+- Advanced restaurant discovery
+- Improved delivery tracking
+- Payment workflow enhancements
+- Performance optimization
+- Automated testing
+- Production deployment improvements
 
 ---
 
@@ -89,10 +261,10 @@ Customer → Browse Restaurants → Add to Cart
 
 **Anupam Katiyar**
 
-Full Stack Developer | MERN Stack | Node.js | PostgreSQL
+Full-Stack Developer | React.js | Node.js | Express.js | PostgreSQL | GraphQL
 
-*Building scalable applications with clean architecture and real-world engineering practices.*
+GitHub: [Anupam-Katiyar-Mern-stack-developer](https://github.com/Anupam-Katiyar-Mern-stack-developer)
 
 ---
 
-⭐ **If you like this project, give it a star!**
+⭐ If you find this project interesting, consider giving it a star!
