@@ -1,11 +1,25 @@
 import pool from "../config/database.js";
 import { categoryImageSql } from "./category.service.js";
-
 import { generateFoodSlug } from "../utils/generateFoodSlug.js";
-
 import { saveImage, deleteImage } from "../utils/storage/imageStorage.js";
+import redisClient from "../config/redis.js";
+
+// =========================
+// INVALIDATE PUBLIC FOOD CACHE
+// =========================
+
+const invalidatePublicFoodsCache = async () => {
+  try {
+    await redisClient.incr("foods:public:version");
+
+    console.log("Public foods cache invalidated");
+  } catch (error) {
+    console.error("Redis cache invalidation error:", error.message);
+  }
+};
 
 // create food by restaurant
+
 export const createFoodService = async ({
   restaurantId,
 
@@ -42,7 +56,7 @@ export const createFoodService = async ({
 
         LIMIT 1
       `,
-    [restaurantId]
+    [restaurantId],
   );
 
   if (restaurantResult.rows.length === 0) {
@@ -85,7 +99,7 @@ export const createFoodService = async ({
 
         LIMIT 1
       `,
-    [categorySlug.trim()]
+    [categorySlug.trim()],
   );
 
   if (categoryResult.rows.length === 0) {
@@ -112,7 +126,7 @@ export const createFoodService = async ({
 
         LIMIT 1
       `,
-    [restaurantId, normalizedName]
+    [restaurantId, normalizedName],
   );
 
   if (duplicateFood.rows.length > 0) {
@@ -136,7 +150,7 @@ export const createFoodService = async ({
     (numericDiscountPrice <= 0 || numericDiscountPrice >= numericPrice)
   ) {
     const error = new Error(
-      "Discount price must be greater than 0 and less than regular price"
+      "Discount price must be greater than 0 and less than regular price",
     );
 
     error.statusCode = 400;
@@ -204,10 +218,11 @@ export const createFoodService = async ({
         isVeg !== undefined ? isVeg === true || isVeg === "true" : true,
 
         preparationTime ? Number(preparationTime) : null,
-      ]
+      ],
     );
 
     const food = result.rows[0];
+    await invalidatePublicFoodsCache();
 
     /*
       Frontend ko category information bhi
@@ -255,7 +270,7 @@ export const getRestaurantFoodsService = async ({
       FROM foods
       WHERE restaurant_id = $1
     `,
-    [restaurantId]
+    [restaurantId],
   );
 
   const result = await pool.query(
@@ -289,7 +304,7 @@ export const getRestaurantFoodsService = async ({
       LIMIT $2
       OFFSET $3
     `,
-    [restaurantId, limit, offset]
+    [restaurantId, limit, offset],
   );
 
   const total = countResult.rows[0].total;
@@ -341,7 +356,7 @@ export const getRestaurantFoodBySlugService = async ({
 
       LIMIT 1
     `,
-    [foodSlug, restaurantId]
+    [foodSlug, restaurantId],
   );
 
   if (result.rows.length === 0) {
@@ -396,7 +411,7 @@ export const updateFoodService = async ({
 
         LIMIT 1
       `,
-    [foodSlug, restaurantId]
+    [foodSlug, restaurantId],
   );
 
   if (existingResult.rows.length === 0) {
@@ -439,7 +454,7 @@ export const updateFoodService = async ({
 
           LIMIT 1
         `,
-      [restaurantId, finalName, existingFood.id]
+      [restaurantId, finalName, existingFood.id],
     );
 
     if (duplicateResult.rows.length > 0) {
@@ -469,7 +484,7 @@ export const updateFoodService = async ({
 
           LIMIT 1
         `,
-      [categorySlug.trim()]
+      [categorySlug.trim()],
     );
 
     if (categoryResult.rows.length === 0) {
@@ -519,7 +534,7 @@ export const updateFoodService = async ({
       finalDiscountPrice >= finalPrice)
   ) {
     const error = new Error(
-      "Discount price must be greater than 0 and less than regular price"
+      "Discount price must be greater than 0 and less than regular price",
     );
 
     error.statusCode = 400;
@@ -648,8 +663,10 @@ export const updateFoodService = async ({
 
         existingFood.id,
         restaurantId,
-      ]
+      ],
     );
+
+    await invalidatePublicFoodsCache();
 
     if (newImage && existingFood.image) {
       try {
@@ -688,7 +705,7 @@ export const deleteFoodService = async ({ restaurantId, foodSlug }) => {
         slug,
         image
     `,
-    [foodSlug, restaurantId]
+    [foodSlug, restaurantId],
   );
 
   if (result.rows.length === 0) {
@@ -699,6 +716,7 @@ export const deleteFoodService = async ({ restaurantId, foodSlug }) => {
   }
 
   const deletedFood = result.rows[0];
+  await invalidatePublicFoodsCache();
 
   if (deletedFood.image) {
     try {
@@ -722,7 +740,7 @@ export const getAdminFoodsService = async ({ page, limit }) => {
     `
         SELECT COUNT(*)::int AS total
         FROM foods
-      `
+      `,
   );
 
   const result = await pool.query(
@@ -772,7 +790,7 @@ export const getAdminFoodsService = async ({ page, limit }) => {
         LIMIT $1
         OFFSET $2
       `,
-    [limit, offset]
+    [limit, offset],
   );
 
   const total = countResult.rows[0].total;
@@ -841,7 +859,7 @@ export const getAdminFoodBySlugService = async ({ foodSlug }) => {
 
         LIMIT 1
       `,
-    [foodSlug]
+    [foodSlug],
   );
 
   if (result.rows.length === 0) {
@@ -860,6 +878,7 @@ export const getFoodsByCategoryService = async ({
   page,
   limit,
 }) => {
+  console.log("GET FOODS SERVICE CALLED");
   const offset = (page - 1) * limit;
 
   // Category active hai ya nahi
@@ -880,7 +899,7 @@ export const getFoodsByCategoryService = async ({
 
       LIMIT 1
     `,
-    [categorySlug]
+    [categorySlug],
   );
 
   if (categoryResult.rows.length === 0) {
@@ -908,7 +927,7 @@ export const getFoodsByCategoryService = async ({
         AND r.approval_status = 'APPROVED'
         AND r.is_blocked = FALSE
     `,
-    [category.id]
+    [category.id],
   );
 
   // Actual foods
@@ -965,7 +984,7 @@ export const getFoodsByCategoryService = async ({
       LIMIT $2
       OFFSET $3
     `,
-    [category.id, limit, offset]
+    [category.id, limit, offset],
   );
 
   const total = countResult.rows[0].total;
@@ -1020,7 +1039,7 @@ export const getFoodsByRestaurantService = async ({
 
         LIMIT 1
       `,
-    [restaurantSlug]
+    [restaurantSlug],
   );
 
   if (restaurantResult.rows.length === 0) {
@@ -1046,7 +1065,7 @@ export const getFoodsByRestaurantService = async ({
           AND f.is_available = TRUE
           AND c.is_active = TRUE
       `,
-    [restaurant.id]
+    [restaurant.id],
   );
 
   const foodResult = await pool.query(
@@ -1095,7 +1114,7 @@ export const getFoodsByRestaurantService = async ({
         LIMIT $2
         OFFSET $3
       `,
-    [restaurant.id, limit, offset]
+    [restaurant.id, limit, offset],
   );
 
   const total = countResult.rows[0].total;
@@ -1125,11 +1144,34 @@ export const getFoodsByRestaurantService = async ({
 
 // get food service
 export const getFoodsService = async ({ page = 1, limit = 20 }) => {
+  console.log("GET FOODS SERVICE CALLED");
   const currentPage = Math.max(Number(page) || 1, 1);
 
   const currentLimit = Math.min(Math.max(Number(limit) || 20, 1), 100);
 
   const offset = (currentPage - 1) * currentLimit;
+
+  // =========================
+  // REDIS CACHE CHECK
+  // =========================
+  let cacheKey = `foods:public:v0:page:${currentPage}:limit:${currentLimit}`;
+
+  try {
+    const cacheVersion = (await redisClient.get("foods:public:version")) || "0";
+
+    cacheKey = `foods:public:v${cacheVersion}:page:${currentPage}:limit:${currentLimit}`;
+
+    const cachedFoods = await redisClient.get(cacheKey);
+
+    if (cachedFoods) {
+      console.log("Redis Cache HIT");
+      return JSON.parse(cachedFoods);
+    }
+
+    console.log("Redis Cache MISS");
+  } catch (error) {
+    console.error("Redis cache read error:", error.message);
+  }
 
   // =========================
   // GET FOODS
@@ -1175,7 +1217,7 @@ export const getFoodsService = async ({ page = 1, limit = 20 }) => {
       LIMIT $1
       OFFSET $2
       `,
-    [currentLimit, offset]
+    [currentLimit, offset],
   );
 
   // =========================
@@ -1195,27 +1237,34 @@ export const getFoodsService = async ({ page = 1, limit = 20 }) => {
       WHERE
         f.is_available = true
 
-        AND r.approval_status = 'approved'
+       AND r.approval_status = 'APPROVED' 
 
         AND r.is_blocked = false
-      `
+      `,
   );
 
   const total = countResult.rows[0].total;
 
-  return {
+  const response = {
     foods: foodsResult.rows,
 
     pagination: {
       page: currentPage,
-
       limit: currentLimit,
-
       total,
-
       totalPages: Math.ceil(total / currentLimit),
     },
   };
+
+  try {
+    await redisClient.set(cacheKey, JSON.stringify(response), {
+      EX: 60,
+    });
+    console.log("Radies Cache STORED");
+  } catch (error) {
+    console.error("Redis cache write error:", error.message);
+  }
+  return response;
 };
 
 // get food by slug in publoc
@@ -1308,7 +1357,7 @@ export const getFoodBySlugService = async ({ foodSlug }) => {
 
       LIMIT 1
     `,
-    [foodSlug]
+    [foodSlug],
   );
 
   // =========================

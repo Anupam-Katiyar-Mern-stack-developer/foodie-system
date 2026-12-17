@@ -10,6 +10,8 @@ import { reconcilePendingPaymentsService } from "./services/payment.service.js";
 import { processOrderEmails } from "./services/notification.service.js";
 import { paymentConfigured } from "./services/payment.service.js";
 
+import { connectRedis } from "./config/redis.js";
+
 const PORT = process.env.PORT || 5000;
 
 const httpServer = http.createServer(app);
@@ -69,8 +71,9 @@ httpServer.on("close", () => {
 
 const startServer = async () => {
   console.log("Supabase client initialized:", !!supabase);
-  
+
   try {
+    await connectRedis();
     await connectDatabase();
     console.log(
       `Razorpay: ${paymentConfigured() ? "configured" : "missing keys"} (${process.env.RAZORPAY_KEY_ID?.startsWith("rzp_live_") ? "live" : "test"} mode)`,
