@@ -34,3 +34,14 @@ jobs:
 
       - name: Run build
         run: npm run build
+
+  deploy-frontend:
+    name: Deploy Frontend to Vercel
+    needs: frontend-check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Trigger Vercel Deploy
+        run: curl -f -X POST "${{ secrets.VERCEL_DEPLOY_HOOK_URL }}"        
+        
