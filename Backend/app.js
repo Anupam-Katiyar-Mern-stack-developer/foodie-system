@@ -19,6 +19,7 @@ import cartRoutes from "./routes/cart.routes.js";
 import orderRoutes from "./routes/order.routes.js";
 import deliveryRoutes from "./routes/delivery.routes.js";
 import foodRoutes from "./routes/food.routes.js";
+import reviewRoutes from "./routes/review.routes.js";
 // app.js me import add karo
 
 import passwordResetRoutes from "./routes/passwordReset.routes.js";
@@ -76,6 +77,7 @@ app.use("/api/user/cart", cartRoutes);
 app.use("/api", orderRoutes);
 app.use("/api/delivery", deliveryRoutes);
 app.use("/api/foods", foodRoutes);
+app.use("/api", reviewRoutes);
 
 // app.js me routes mount karo
 
